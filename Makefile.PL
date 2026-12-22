@@ -1,7 +1,6 @@
 use strict;
 use warnings;
 use ExtUtils::MakeMaker;
-use PDL::Core::Dev;
 
 WriteMakefile(
   NAME          => 'PDL::ML::Hub',
@@ -29,6 +28,7 @@ WriteMakefile(
 {
     package MY;
     sub postamble {
-        return PDL::Core::Dev->can('pdldoc_add') ? PDL::Core::Dev::pdldoc_add() : '';
+        return eval { require PDL::Core::Dev; PDL::Core::Dev->can('pdldoc_add') }
+            ? PDL::Core::Dev::pdldoc_add() : '';
     }
 }
