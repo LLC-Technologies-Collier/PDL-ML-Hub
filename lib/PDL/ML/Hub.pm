@@ -170,6 +170,109 @@ PDL::ML::Hub - Provider-agnostic ML model hub client (Kaggle Models, GCS/Vertex 
     my $path = $hub->fetch('kaggle://google/gemma-2/pyTorch/gemma-2-2b/model.safetensors');
     my $gcs  = $hub->fetch('gs://my-models/gemma2-nvfp4/weights.safetensors');
 
+=head1 METHODS
+
+=head2 new
+
+=for ref
+
+Make a client for model hubs.
+
+=for usage
+
+    my $hub = PDL::ML::Hub->new(cache_dir => '/srv/models');
+
+Downloads go to C<cache_dir>. The default is C<$PDL_ML_HUB_CACHE>, or
+F<pdl-ml-hub> under C<$XDG_CACHE_HOME> or F<~/.cache>. C<http> takes an object to
+use in place of L<HTTP::Tiny>.
+
+=head2 fetch
+
+=for ref
+
+Download a model file, unless it is in the cache, and return its path.
+
+=for usage
+
+    my $path = $hub->fetch('hf://google/gemma-2-2b/config.json');
+    my $path = $hub->fetch($uri, dest => 'model.safetensors', force => 1);
+
+C<dest> saves the file there and not in the cache. C<force> asks the server again
+even if the file exists. A C<file:> URI returns the path itself. Dies if the
+download fails. See L</parse_uri> for the URIs, and L</auth_headers> for
+passwords. C<oci://> URIs cannot be downloaded yet.
+
+=head2 parse_uri
+
+=for ref
+
+Split a model hub URI into its parts.
+
+=for usage
+
+    my $parts = $hub->parse_uri('hf://google/gemma-2-2b@main/config.json');
+
+Returns a hashref with C<provider> and the keys shown here:
+
+    kaggle://owner/model/framework/variation/file   kaggle: owner model framework variation file
+    gs://bucket/object                              gcs: bucket object
+    hf://owner/name@revision/file                   huggingface: repo revision file
+    oci://registry/ref                              oci: registry ref
+    file:path                                       file: path
+    https://...                                     http: url
+
+The file in a C<kaggle> URI and the revision in an C<hf> URI are optional.
+
+=head2 resolve_url
+
+=for ref
+
+Return the download address for a model hub URI.
+
+=for usage
+
+    my $url = $hub->resolve_url($uri_or_parts);
+
+Takes a URI, or a hashref from L</parse_uri>. For C<kaggle> this is always version
+1 of the model.
+
+=head2 cache_path
+
+=for ref
+
+Return where a model hub URI is saved in the cache.
+
+=for usage
+
+    my $path = $hub->cache_path($uri_or_parts);
+
+The file may not exist. Dies if a part of the URI could lead outside the cache,
+such as C<..>.
+
+=head2 cache_dir
+
+=for ref
+
+Return the cache directory.
+
+=for usage
+
+    my $dir = $hub->cache_dir;
+
+=head2 auth_headers
+
+=for ref
+
+Return the HTTP login headers for a provider.
+
+=for usage
+
+    my $headers = $hub->auth_headers('huggingface');
+
+They come from the environment: C<HF_TOKEN> for C<huggingface>,
+C<KAGGLE_USERNAME> and C<KAGGLE_KEY> for C<kaggle>, and C<GCS_ACCESS_TOKEN> for
+C<gcs>. The hashref is empty if these are not set.
+
 =head1 COPYRIGHT AND LICENSE
 
 Copyright (c) 2026 by Google LLC.

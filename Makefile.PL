@@ -15,7 +15,7 @@ WriteMakefile(
         'PDL'                 => '2.093',
     },
     PREREQ_PM     => { 'JSON::PP' => 0, 'HTTP::Tiny' => 0 },
-  TEST_REQUIRES => { 'Test::More' => '0.96' },
+  TEST_REQUIRES => { 'PDL' => '2.093', 'Test::More' => '0.96' },
   META_MERGE => {
     'meta-spec' => { version => 2 },
     resources => {
