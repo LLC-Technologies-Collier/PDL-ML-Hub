@@ -20,7 +20,7 @@ sub new {
     || File::Spec->catdir($ENV{XDG_CACHE_HOME} || File::Spec->catdir($ENV{HOME} || '/tmp', '.cache'), 'pdl-ml-hub');
   return bless {
     cache_dir => $cache_dir,
-    http      => $args{http} || HTTP::Tiny->new(agent => "PDL-ML-Hub/$VERSION"),
+    http      => $args{http} || HTTP::Tiny->new(agent => "PDL-ML-Hub/$VERSION", verify_SSL => 1),
   }, $class;
 }
 
