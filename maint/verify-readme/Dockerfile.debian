@@ -1,6 +1,6 @@
 FROM debian:sid
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y perl cpanminus make \
+RUN apt-get update && apt-get install -y perl cpanminus make pdl \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src/PDL-ML-Hub
 COPY PDL/PDL-ML-Hub/ .
